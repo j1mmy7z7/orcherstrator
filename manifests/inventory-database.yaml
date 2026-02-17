@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-database
+  labels:
+    app: inventory-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: inventory-db
+  template:
+    metadata:
+      labels:
+        app: inventory-db
+    spec:
+      containers:
+        - name: inventory-db-container
+          image: jmuchiri/crud-master:inventory-db
+          ports:
+            - containerPort: 5432
+          env:
+            - name: PGDATABASENAME
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-db-secret            
+                  key: postgres-table
+
+            - name: PGUSERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-db-secret
+                  key: postgres-username
+
+            - name: PGPASSWD
+              valueFrom:
+                secretKeyRef:
+                  name: inventory-db-secret
+                  key: postgres-password
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory-db-service
+spec:
+  selector:
+    app: inventory-db
+  ports:
+    - protocol: TCP
+      port: 5432
+      targetPort: 5432

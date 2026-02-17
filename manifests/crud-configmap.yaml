@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: crud-configmap
+data:
+  movies-api:
+  billing-db: billing-db-service
+  inventory-db: inventory-db-service
+  rabbit-app: rabbitmq-service

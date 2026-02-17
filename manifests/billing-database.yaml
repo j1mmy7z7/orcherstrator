@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing-database
+  labels:
+    app: billing-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: billing-db
+  template:
+    metadata:
+      labels:
+        app: billing-db
+    spec:
+      containers:
+        - name: billing-db-container
+          image: jmuchiri/crud-master:billing-db-img
+          ports:
+            - containerPort: 5432
+          env:
+            - name: PGDATABASENAME
+              valueFrom:
+                secretKeyRef:
+                  name: billing-db-secret            
+                  key: postgres-table
+
+            - name: PGUSERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: billing-db-secret
+                  key: postgres-username
+
+            - name: PGPASSWD
+              valueFrom:
+                secretKeyRef:
+                  name: billing-db-secret
+                  key: postgres-password
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: billing-db-service
+spec:
+  selector:
+    app: billing-db
+  ports:
+    - protocol: TCP
+      port: 5432
+      targetPort: 5432

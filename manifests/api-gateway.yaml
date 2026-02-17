@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  namespace: default
+  labels:
+    app: api-gateway
+spec:
+  selector:
+    matchLabels:
+      app: api-gateway
+  template:
+    metadata:
+      labels:
+        app: api-gateway
+    spec:
+      containers:
+        - name: api-gateway-container
+          image: jmuchiri/crud-master:api-gateway-img
+          ports:
+            - containerPort: 8080
+          env:
+          - name: RABBIT_PORT
+            valueFrom:
+                secretKeyRef:
+                  name: api-gateway-secret
+                  key: RABBIT_PORT
+          - name: RABBIT_USER
+            valueFrom:
+              secretKeyRef:
+                name: api-gateway-secret
+                key: RABBIT_USER
+          - name: RABBIT_USER_PASS
+            valueFrom:
+              secretKeyRef:
+                name: api-gateway-secret
+                key: RABBIT_USER_PASS
+          - name: ROUTING_KEY
+            valueFrom:
+              secretKeyRef:
+                name: api-gateway-secret
+                key: ROUTING_KEY
+          - name: RABBIT_PORT
+            valueFrom:
+              secretKeyRef:
+                name: api-gateway-secret
+                key: RABBIT_PORT
+          - name: PORT
+            valueFrom:
+              secretKeyRef:
+                name: api-gateway-secret
+                key: PORT
+          - name: MOVIE_API
+            valueFrom:
+              configMapKeyRef:
+                name: crud-configmap
+                key:
+          - name: RABBIT_HOST
+            valueFrom:
+              configMapKeyRef:
+                name: crud-configmap
+                key: rabbit-app

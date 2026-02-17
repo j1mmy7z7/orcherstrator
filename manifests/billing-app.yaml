@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing-app-deployment
+  namespace: default
+  labels:
+    app: billing-app
+spec:
+  selector:
+    matchLabels:
+      app: billing-app
+  template:
+    metadata:
+      labels:
+        app: billing-app
+    spec:
+      containers:
+        - name: billing-app-container
+          image: jmuchiri/crud-master:billing-app-img
+          ports:
+            - containerPort: 8080
+          env:
+          - name: RABBIT_PORT
+            valueFrom:
+                secretKeyRef:
+                  name: billing-app-secret
+                  key: RABBIT_PORT
+          - name: RABBIT_USER
+            valueFrom:
+              secretKeyRef:
+                name: billing-app-secret
+                key: RABBIT_USER
+          - name: RABBIT_USER_PASS
+            valueFrom:
+              secretKeyRef:
+                name: billing-app-secret
+                key: RABBIT_USER_PASS
+          - name: QUEUE
+            valueFrom:
+              secretKeyRef:
+                name: billing-app-secret
+                key: QUEUE
+          - name: RABBIT_PORT
+            valueFrom:
+              secretKeyRef:
+                name: billing-app-secret
+                key: RABBIT_PORT
+          - name: PORT
+            valueFrom:
+              secretKeyRef:
+                name: billing-app-secret
+                key: PORT
+          - name: RABBIT_HOST
+            valueFrom:
+              configMapKeyRef:
+                name: crud-configmap
+                key: rabbit-app
+ 
+          - name: BILLING_DATABASE_USER
+            valueFrom:
+              secretKeyRef:
+                name: billing-app-secret
+                key: BILLING_DATABASE_USER
+          - name: BILLING_DATABASE_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: billing-app-secret
+                key: BILLING_DATABASE_PASSWORD
+          - name: BILLING_DATABASE
+            valueFrom:
+              secretKeyRef:
+                name: billing-app-secret
+                key: BILLING_DATABASE
+          - name: BILLING_DATABASE_HOST
+            valueFrom:
+              configMapKeyRef:
+                name: crud-config
+                key: billing-db-service 
