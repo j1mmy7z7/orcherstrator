@@ -1,5 +1,5 @@
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: billing-database
   labels:
@@ -17,6 +17,7 @@ spec:
       containers:
         - name: billing-db-container
           image: jmuchiri/crud-master:billing-db-img
+          imagePullPolicy: Always
           ports:
             - containerPort: 5432
           env:

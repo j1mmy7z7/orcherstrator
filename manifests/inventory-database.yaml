@@ -1,5 +1,5 @@
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: inventory-database
   labels:
@@ -17,6 +17,7 @@ spec:
       containers:
         - name: inventory-db-container
           image: jmuchiri/crud-master:inventory-db
+          imagePullPolicy: Always
           ports:
             - containerPort: 5432
           env:

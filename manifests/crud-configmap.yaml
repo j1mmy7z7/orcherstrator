@@ -3,7 +3,7 @@ kind: ConfigMap
 metadata:
   name: crud-configmap
 data:
-  movies-api:
+  movies-api: inventory-app-service
   billing-db: billing-db-service
   inventory-db: inventory-db-service
   rabbit-app: rabbitmq-service

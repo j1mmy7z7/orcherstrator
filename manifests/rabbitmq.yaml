@@ -18,6 +18,7 @@ spec:
       containers:
         - name: rabbitmq-db-container
           image: jmuchiri/crud-master:rabbitmq-img
+          imagePullPolicy: Always
           ports:
              - containerPort: 5672
           env:

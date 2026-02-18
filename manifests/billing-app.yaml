@@ -1,5 +1,5 @@
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: billing-app-deployment
   namespace: default
@@ -17,14 +17,10 @@ spec:
       containers:
         - name: billing-app-container
           image: jmuchiri/crud-master:billing-app-img
+          imagePullPolicy: Always
           ports:
             - containerPort: 8080
           env:
-          - name: RABBIT_PORT
-            valueFrom:
-                secretKeyRef:
-                  name: billing-app-secret
-                  key: RABBIT_PORT
           - name: RABBIT_USER
             valueFrom:
               secretKeyRef:
@@ -45,11 +41,6 @@ spec:
               secretKeyRef:
                 name: billing-app-secret
                 key: RABBIT_PORT
-          - name: PORT
-            valueFrom:
-              secretKeyRef:
-                name: billing-app-secret
-                key: PORT
           - name: RABBIT_HOST
             valueFrom:
               configMapKeyRef:
@@ -74,5 +65,5 @@ spec:
           - name: BILLING_DATABASE_HOST
             valueFrom:
               configMapKeyRef:
-                name: crud-config
-                key: billing-db-service 
+                name: crud-configmap
+                key: billing-db 

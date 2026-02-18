@@ -17,14 +17,10 @@ spec:
       containers:
         - name: api-gateway-container
           image: jmuchiri/crud-master:api-gateway-img
+          imagePullPolicy: Always
           ports:
             - containerPort: 8080
           env:
-          - name: RABBIT_PORT
-            valueFrom:
-                secretKeyRef:
-                  name: api-gateway-secret
-                  key: RABBIT_PORT
           - name: RABBIT_USER
             valueFrom:
               secretKeyRef:
@@ -50,13 +46,37 @@ spec:
               secretKeyRef:
                 name: api-gateway-secret
                 key: PORT
-          - name: MOVIE_API
-            valueFrom:
-              configMapKeyRef:
-                name: crud-configmap
-                key:
           - name: RABBIT_HOST
             valueFrom:
               configMapKeyRef:
                 name: crud-configmap
                 key: rabbit-app
+          - name: MOVIE_API_PORT
+            valueFrom:
+              secretKeyRef:
+                name: api-gateway-secret
+                key: MOVIE_API_PORT
+          - name: MOVIE_API_PATH
+            valueFrom:
+              secretKeyRef:
+                name: api-gateway-secret
+                key: MOVIE_API_PATH
+          - name: MOVIE_API_HOST
+            valueFrom:
+              configMapKeyRef:
+                name: crud-configmap
+                key: movies-api 
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-gateway-service
+spec:
+  selector:
+    app: api-gateway
+  type: LoadBalancer
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+      nodePort: 30000

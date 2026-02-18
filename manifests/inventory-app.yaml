@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-app-deployment
+  namespace: default
+  labels:
+    app: inventory-app
+spec:
+  selector:
+    matchLabels:
+      app: inventory-app
+  template:
+    metadata:
+      labels:
+        app: inventory-app
+    spec:
+      containers:
+        - name: inventory-app-container
+          image: jmuchiri/crud-master:inventory-app-img
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+          - name: INVENTORY_DATABASE
+            valueFrom:
+                secretKeyRef:
+                  name: inventory-app-secret
+                  key: INVENTORY_DATABASE
+          - name: INVENTORY_DATABASE_USER
+            valueFrom:
+              secretKeyRef:
+                name: inventory-app-secret
+                key: INVENTORY_DATABASE_USER
+          - name: INVENTORY_DATABASE_PASS
+            valueFrom:
+              secretKeyRef:
+                name: inventory-app-secret
+                key: INVENTORY_DATABASE_PASS
+
+          - name: INVENTORY_DATABASE_HOST
+            valueFrom:
+              configMapKeyRef:
+                name: crud-configmap
+                key: inventory-db
+          - name: PORT
+            valueFrom:
+              secretKeyRef:
+                name: inventory-app-secret
+                key: PORT
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory-app-service
+spec:
+  selector:
+    app: inventory-app
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
