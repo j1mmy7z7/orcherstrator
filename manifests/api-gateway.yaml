@@ -65,7 +65,12 @@ spec:
             valueFrom:
               configMapKeyRef:
                 name: crud-configmap
-                key: movies-api 
+                key: movies-api
+          resources:
+              limits:
+                cpu: 300m
+              requests:
+                cpu: 230m 
 ---
 apiVersion: v1
 kind: Service

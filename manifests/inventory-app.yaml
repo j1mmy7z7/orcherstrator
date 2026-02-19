@@ -47,6 +47,11 @@ spec:
               secretKeyRef:
                 name: inventory-app-secret
                 key: PORT
+          resources:
+               limits:
+                 cpu: 300m
+               requests:
+                 cpu: 230m
 ---
 apiVersion: v1
 kind: Service
