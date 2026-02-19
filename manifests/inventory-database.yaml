@@ -5,6 +5,7 @@ metadata:
   labels:
     app: inventory-db
 spec:
+  serviceName: inventory-db-service
   replicas: 1
   selector:
     matchLabels:

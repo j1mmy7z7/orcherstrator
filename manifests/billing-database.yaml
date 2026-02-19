@@ -6,6 +6,7 @@ metadata:
     app: billing-db
 spec:
   replicas: 1
+  serviceName: billing-db-service
   selector:
     matchLabels:
       app: billing-db
