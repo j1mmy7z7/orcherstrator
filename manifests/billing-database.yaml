@@ -19,6 +19,9 @@ spec:
         - name: billing-db-container
           image: jmuchiri/crud-master:billing-db-img
           imagePullPolicy: Always
+          volumeMounts:
+            - name: billing-data
+              mountPath: /var/lib/postgresql/data
           ports:
             - containerPort: 5432
           env:
@@ -39,7 +42,18 @@ spec:
                 secretKeyRef:
                   name: billing-db-secret
                   key: postgres-password
-
+  volumeClaimTemplates:
+  - metadata:
+      name: billing-data
+    spec:
+      storageClassName: local-path
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 1.5Gi
+          
+        
 ---
 apiVersion: v1
 kind: Service

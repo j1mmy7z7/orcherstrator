@@ -19,6 +19,9 @@ spec:
         - name: inventory-db-container
           image: jmuchiri/crud-master:inventory-db
           imagePullPolicy: Always
+          volumeMounts:
+            - name: inventory-data
+              mountPath: /var/lib/postgresql/data
           ports:
             - containerPort: 5432
           env:
@@ -39,7 +42,17 @@ spec:
                 secretKeyRef:
                   name: inventory-db-secret
                   key: postgres-password
-
+  volumeClaimTemplates:
+    - metadata:
+        name: inventory-data
+      spec:
+        storageClassName: local-path
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 1.5Gi
+               
 ---
 apiVersion: v1
 kind: Service
