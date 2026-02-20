@@ -1,6 +1,15 @@
 # -*- mode: ruby -*-
 # vi: set ft=ruby :
 
+# ip configuration
+SERVICES = {
+  'Server' => {
+    ip: '192.168.56.10',
+  },
+  'Agent' => {
+    ip: '192.168.56.11',
+  }
+}
 # All Vagrant configuration is done below. The "2" in Vagrant.configure
 # configures the configuration version (we support older styles for
 # backwards compatibility). Please don't change it unless you know what
@@ -15,6 +24,35 @@ Vagrant.configure("2") do |config|
   config.vm.box = "bento/ubuntu-24.04"
   config.vm.box_version = "202510.26.0"
 
+  # folder to share node-token
+  config.vm.synced_folder "./k3s_share", "/mnt/shared", create: true
+
+  config.vm.define "Server" do |server|
+    server.vm.hostname="Master"  
+    server.vm.network "private_network", ip: SERVICES['Server'][:ip]
+    server.vm.provision "shell",  name: "setup_k3s_service", run: "once", inline: <<-SHELL
+       curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server" sh -s - --flannel-backend vxlan --bind-address 192.168.56.10 --tls-san 192.168.56.10 --node-ip 192.168.56.10 --advertise-address 192.168.56.10
+       
+       # Wait for token to be generated, then copy it to the shared folder
+       while [ ! -f /var/lib/rancher/k3s/server/node-token ]; do sleep 2; done
+       cp /var/lib/rancher/k3s/server/node-token /mnt/shared/node-token
+       cp /etc/rancher/k3s/k3s.yaml /mnt/shared/k3s-config
+       chmod 644 /mnt/shared/node-token
+    SHELL
+  end
+
+  config.vm.define "Agent" do |agent|
+     agent.vm.hostname="Slave"
+     agent.vm.network "private_network", ip: SERVICES['Agent'][:ip]
+     agent.vm.provision "shell", name: "setup_agent", run: "once", inline: <<-SHELL
+      # Wait for the server to "drop" the file into the shared folder
+      echo "Waiting for token from server..."
+      while [ ! -f /mnt/shared/node-token ]; do sleep 2; done
+      
+      K3S_TOKEN=$(cat /mnt/shared/node-token)
+      curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="agent --server https://192.168.56.10:6443 --token $K3S_TOKEN" sh -s - 
+    SHELL
+   end
   
   # Disable automatic box update checking. If you disable this, then
   # boxes will only be checked for updates when the user runs
