@@ -31,7 +31,7 @@ Vagrant.configure("2") do |config|
     server.vm.hostname="Master"  
     server.vm.network "private_network", ip: SERVICES['Server'][:ip]
     server.vm.provision "shell",  name: "setup_k3s_service", run: "once", inline: <<-SHELL
-       curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server" sh -s - --flannel-backend vxlan --bind-address 192.168.56.10 --tls-san 192.168.56.10 --node-ip 192.168.56.10 --advertise-address 192.168.56.10
+       curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server" sh -s - --flannel-backend vxlan --bind-address 192.168.56.10 --tls-san 192.168.56.10 --node-ip 192.168.56.10 --advertise-address 192.168.56.10 --node-taint CriticalAddonsOnly=true:NoExecute --flannel-iface eth1
        
        # Wait for token to be generated, then copy it to the shared folder
        while [ ! -f /var/lib/rancher/k3s/server/node-token ]; do sleep 2; done
@@ -50,7 +50,7 @@ Vagrant.configure("2") do |config|
       while [ ! -f /mnt/shared/node-token ]; do sleep 2; done
       
       K3S_TOKEN=$(cat /mnt/shared/node-token)
-      curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="agent --server https://192.168.56.10:6443 --token $K3S_TOKEN" sh -s - 
+      curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="agent --server https://192.168.56.10:6443 --token $K3S_TOKEN --node-ip 192.168.56.11 --flannel-iface eth1 " sh -s - 
     SHELL
    end
   
